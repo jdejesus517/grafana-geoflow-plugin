@@ -1,0 +1,477 @@
+{
+  "uid": "geoflow-16-comparison-100k",
+  "title": "16 Comparison: 100k points",
+  "description": "100k points in GeoFlow and the panels that can draw them. Branch compare/map-plugins only.",
+  "tags": [
+    "geoflow",
+    "comparison"
+  ],
+  "editable": true,
+  "schemaVersion": 41,
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "geoflow-postgis"
+      },
+      "type": "jdejesusio-geoflow-panel",
+      "title": "GeoFlow",
+      "description": "100k points colored by tier.",
+      "gridPos": {
+        "h": 12,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "geoflow-postgis"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "refId": "A",
+          "rawSql": "SELECT id, service_tier, status, ST_AsGeoJSON(geom, 6) AS geometry\nFROM geoflow.service_locations_large\nORDER BY id"
+        }
+      ],
+      "options": {
+        "basemap": {
+          "kind": "osm"
+        },
+        "view": {
+          "mode": "fixed",
+          "lat": 35.77,
+          "lon": -78.82,
+          "zoom": 11
+        },
+        "tooltip": "hover",
+        "legend": {
+          "show": true
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "pointSize": 4
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "custom.colorBy",
+                "value": "service_tier"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "service_tier"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "300M": {
+                        "color": "blue",
+                        "index": 0
+                      },
+                      "1G": {
+                        "color": "green",
+                        "index": 1
+                      },
+                      "2G": {
+                        "color": "orange",
+                        "index": 2
+                      },
+                      "5G": {
+                        "color": "red",
+                        "index": 3
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "geoflow-postgis"
+      },
+      "type": "geomap",
+      "title": "Geomap (built in)",
+      "description": "100k markers from lat/lon colored by tier.",
+      "gridPos": {
+        "h": 12,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "id": 2,
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "geoflow-postgis"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "refId": "A",
+          "rawSql": "SELECT id, service_tier, status, ST_Y(geom) AS latitude, ST_X(geom) AS longitude\nFROM geoflow.service_locations_large\nORDER BY id"
+        }
+      ],
+      "options": {
+        "basemap": {
+          "type": "osm-standard",
+          "name": "Basemap",
+          "config": {}
+        },
+        "view": {
+          "id": "coords",
+          "lat": 35.77,
+          "lon": -78.82,
+          "zoom": 12
+        },
+        "controls": {
+          "showZoom": true,
+          "mouseWheelZoom": true
+        },
+        "tooltip": {
+          "mode": "details"
+        },
+        "layers": [
+          {
+            "type": "markers",
+            "name": "Service locations",
+            "location": {
+              "mode": "coords",
+              "latitude": "latitude",
+              "longitude": "longitude"
+            },
+            "config": {
+              "style": {
+                "color": {
+                  "field": "service_tier",
+                  "fixed": "blue"
+                },
+                "size": {
+                  "fixed": 2
+                },
+                "opacity": 0.8
+              },
+              "showLegend": true
+            },
+            "tooltip": true
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "service_tier"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "300M": {
+                        "color": "blue",
+                        "index": 0
+                      },
+                      "1G": {
+                        "color": "green",
+                        "index": 1
+                      },
+                      "2G": {
+                        "color": "orange",
+                        "index": 2
+                      },
+                      "5G": {
+                        "color": "red",
+                        "index": 3
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "geoflow-postgis"
+      },
+      "type": "orchestracities-map-panel",
+      "title": "Orchestra Cities Map 1.4.4",
+      "description": "100k points from a geojson column colored by tier.",
+      "gridPos": {
+        "h": 12,
+        "w": 12,
+        "x": 0,
+        "y": 12
+      },
+      "id": 3,
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "geoflow-postgis"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "refId": "A",
+          "rawSql": "SELECT id, service_tier, status, ST_AsGeoJSON(geom, 6) AS geojson\nFROM geoflow.service_locations_large\nORDER BY id"
+        }
+      ],
+      "options": {
+        "basemap": {
+          "type": "osm-standard",
+          "config": {}
+        },
+        "view": {
+          "id": "coords",
+          "lat": 35.77,
+          "lon": -78.82,
+          "zoom": 12
+        },
+        "controls": {
+          "mouseWheelZoom": true,
+          "showAttribution": true,
+          "showLayercontrol": true,
+          "showZoom": true
+        },
+        "layers": [
+          {
+            "type": "markers",
+            "name": "Service locations",
+            "query": "A",
+            "location": {
+              "mode": "geojson",
+              "geojson": "geojson"
+            },
+            "displayProperties": [],
+            "titleField": "name",
+            "config": {
+              "cluster": false,
+              "clusterDistance": 20,
+              "clusterMinDistance": 0,
+              "clusterValue": "size",
+              "color": {
+                "field": "service_tier",
+                "fixed": "blue"
+              },
+              "enableGradient": false,
+              "enableShadow": false,
+              "fillOpacity": 0.4,
+              "geoJsonStrokeSize": {
+                "fixed": 3,
+                "max": 10,
+                "min": 1
+              },
+              "iconSize": 9,
+              "pinShape": "marker",
+              "shape": "circle",
+              "showLegend": true,
+              "showPin": false,
+              "size": {
+                "fixed": 2,
+                "max": 15,
+                "min": 2
+              }
+            }
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "service_tier"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "300M": {
+                        "color": "blue",
+                        "index": 0
+                      },
+                      "1G": {
+                        "color": "green",
+                        "index": 1
+                      },
+                      "2G": {
+                        "color": "orange",
+                        "index": 2
+                      },
+                      "5G": {
+                        "color": "red",
+                        "index": 3
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "geoflow-postgis"
+      },
+      "type": "vaduga-mapgl-panel",
+      "title": "Mapgl 2.13.1",
+      "description": "100k points as nodes of a Markers and links layer, colored by tier.",
+      "gridPos": {
+        "h": 12,
+        "w": 12,
+        "x": 12,
+        "y": 12
+      },
+      "id": 4,
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "geoflow-postgis"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "refId": "A",
+          "rawSql": "SELECT id::text AS vertex_a, service_tier, status, ST_Y(geom) AS latitude, ST_X(geom) AS longitude\nFROM geoflow.service_locations_large\nORDER BY id"
+        }
+      ],
+      "options": {
+        "basemap": {
+          "type": "osm-standard",
+          "name": "Layer 0",
+          "config": {}
+        },
+        "view": {
+          "id": "coords",
+          "lat": 35.77,
+          "lon": -78.82,
+          "zoom": 11
+        },
+        "controls": {},
+        "common": {
+          "isShowLegend": true,
+          "isShowSwitcher": true,
+          "hideDiagnostics": false
+        },
+        "dataLayers": [
+          {
+            "type": "markers",
+            "name": "Service locations",
+            "query": {
+              "id": "byRefId",
+              "options": "A"
+            },
+            "location": {
+              "mode": "coords",
+              "latitude": "latitude",
+              "longitude": "longitude"
+            },
+            "locField": "vertex_a",
+            "isShowTooltip": true,
+            "config": {
+              "style": {
+                "color": {
+                  "field": "service_tier",
+                  "fixed": "blue"
+                },
+                "opacity": 0.8,
+                "size": {
+                  "fixed": 2,
+                  "max": 20,
+                  "min": 2
+                },
+                "textConfig": {
+                  "fontSize": 11
+                }
+              }
+            }
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "service_tier"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "300M": {
+                        "color": "blue",
+                        "index": 0
+                      },
+                      "1G": {
+                        "color": "green",
+                        "index": 1
+                      },
+                      "2G": {
+                        "color": "orange",
+                        "index": 2
+                      },
+                      "5G": {
+                        "color": "red",
+                        "index": 3
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

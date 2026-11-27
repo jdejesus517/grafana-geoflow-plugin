@@ -1,0 +1,9 @@
+# Comparison stack (branch compare/map-plugins only): the dev stack plus the map panels Grafana's
+# catalog review named as overlapping with GeoFlow, for side-by-side panels on the same fixtures.
+#   docker compose -f docker-compose.yaml -f docker-compose.compare.yaml up --build
+# Dashboard: GeoFlow > 15 Comparison.
+services:
+  grafana:
+    environment:
+      GF_PLUGINS_PREINSTALL_SYNC: >-
+        orchestracities-map-panel@1.4.4,felixrelleum-geomapwms-panel@2.0.3,vaduga-mapgl-panel@2.13.1,esnet-networkmap-panel@3.1.0

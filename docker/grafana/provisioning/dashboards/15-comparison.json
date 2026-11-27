@@ -1,0 +1,2105 @@
+{
+  "uid": "geoflow-15-comparison",
+  "title": "15 Comparison",
+  "description": "GeoFlow beside the map panels named in the catalog review, on the same fixtures. Branch compare/map-plugins only.",
+  "tags": [
+    "geoflow",
+    "comparison"
+  ],
+  "editable": true,
+  "schemaVersion": 41,
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "type": "row",
+      "title": "1. Assets: building polygons, cable lines by placement, patch panels by utilization (one query each)",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "panels": []
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "geoflow-postgis"
+      },
+      "type": "jdejesusio-geoflow-panel",
+      "title": "GeoFlow",
+      "description": "Three queries, three layers. Cables colored by a value mapping on placement, patch panels by utilization thresholds.",
+      "gridPos": {
+        "h": 12,
+        "w": 8,
+        "x": 0,
+        "y": 1
+      },
+      "id": 2,
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "geoflow-postgis"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "refId": "A",
+          "rawSql": "SELECT id, name, building_type, floors, ST_AsGeoJSON(geom, 6) AS geometry\nFROM geoflow.buildings\nORDER BY id"
+        },
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "geoflow-postgis"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "refId": "B",
+          "rawSql": "SELECT id, name, placement, fiber_count, ST_AsGeoJSON(geom, 6) AS geometry\nFROM geoflow.fiber_cables\nORDER BY id"
+        },
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "geoflow-postgis"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "refId": "C",
+          "rawSql": "SELECT id, name, utilization_pct, ST_AsGeoJSON(geom, 6) AS geometry\nFROM geoflow.patch_panels\nORDER BY id"
+        }
+      ],
+      "options": {
+        "basemap": {
+          "kind": "osm"
+        },
+        "view": {
+          "mode": "fixed",
+          "lat": 35.7868,
+          "lon": -78.7823,
+          "zoom": 13.2
+        },
+        "tooltip": "hover",
+        "legend": {
+          "show": true
+        },
+        "layers": [
+          {
+            "id": "A",
+            "name": "Buildings"
+          },
+          {
+            "id": "B",
+            "name": "Cables"
+          },
+          {
+            "id": "C",
+            "name": "Patch panels"
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "pointSize": 12,
+            "lineWidth": 3
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "custom.colorBy",
+                "value": "placement"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "C"
+            },
+            "properties": [
+              {
+                "id": "custom.colorBy",
+                "value": "utilization_pct"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "placement"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "underground": {
+                        "color": "blue",
+                        "index": 0,
+                        "text": "Underground"
+                      },
+                      "aerial": {
+                        "color": "yellow",
+                        "index": 1,
+                        "text": "Aerial"
+                      },
+                      "mixed": {
+                        "color": "purple",
+                        "index": 2,
+                        "text": "Mixed"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "utilization_pct"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 60
+                    },
+                    {
+                      "color": "red",
+                      "value": 80
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "geoflow-postgis"
+      },
+      "type": "geomap",
+      "title": "Geomap (built in)",
+      "description": "Geomap makes points only from query rows (lat/lon, geohash, gazetteer lookup); its GeoJSON layers read a static file URL, not a query. Best effort: building centroids and patch panels as markers. Cables can't be drawn from the query.",
+      "gridPos": {
+        "h": 12,
+        "w": 8,
+        "x": 8,
+        "y": 1
+      },
+      "id": 3,
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "geoflow-postgis"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "refId": "A",
+          "rawSql": "SELECT id, name, building_type, floors,\n  ST_Y(ST_Centroid(geom)) AS latitude, ST_X(ST_Centroid(geom)) AS longitude\nFROM geoflow.buildings\nORDER BY id"
+        },
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "geoflow-postgis"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "refId": "C",
+          "rawSql": "SELECT id, name, utilization_pct,\n  ST_Y(ST_Centroid(geom)) AS latitude, ST_X(ST_Centroid(geom)) AS longitude\nFROM geoflow.patch_panels\nORDER BY id"
+        }
+      ],
+      "options": {
+        "basemap": {
+          "type": "osm-standard",
+          "name": "Basemap",
+          "config": {}
+        },
+        "view": {
+          "id": "coords",
+          "lat": 35.7868,
+          "lon": -78.7823,
+          "zoom": 14.2
+        },
+        "controls": {
+          "showZoom": true,
+          "mouseWheelZoom": true,
+          "showAttribution": true
+        },
+        "tooltip": {
+          "mode": "details"
+        },
+        "layers": [
+          {
+            "type": "markers",
+            "name": "Buildings (centroids)",
+            "filterData": {
+              "id": "byRefId",
+              "options": "A"
+            },
+            "location": {
+              "mode": "coords",
+              "latitude": "latitude",
+              "longitude": "longitude"
+            },
+            "config": {
+              "style": {
+                "color": {
+                  "fixed": "#8f8f8f"
+                },
+                "size": {
+                  "fixed": 8
+                },
+                "symbol": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/marker/square.svg"
+                },
+                "opacity": 0.7
+              },
+              "showLegend": true
+            },
+            "tooltip": true
+          },
+          {
+            "type": "markers",
+            "name": "Patch panels",
+            "filterData": {
+              "id": "byRefId",
+              "options": "C"
+            },
+            "location": {
+              "mode": "coords",
+              "latitude": "latitude",
+              "longitude": "longitude"
+            },
+            "config": {
+              "style": {
+                "color": {
+                  "field": "utilization_pct",
+                  "fixed": "dark-green"
+                },
+                "size": {
+                  "fixed": 7
+                },
+                "opacity": 0.9
+              },
+              "showLegend": true
+            },
+            "tooltip": true
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "utilization_pct"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 60
+                    },
+                    {
+                      "color": "red",
+                      "value": 80
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "geoflow-postgis"
+      },
+      "type": "orchestracities-map-panel",
+      "title": "Orchestra Cities Map 1.4.4",
+      "description": "Fork of Grafana 8's Geomap with a GeoJSON location mode: reads a `geojson` column and draws its geometry. Last release Aug 2022.",
+      "gridPos": {
+        "h": 12,
+        "w": 8,
+        "x": 16,
+        "y": 1
+      },
+      "id": 4,
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "geoflow-postgis"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "refId": "A",
+          "rawSql": "SELECT id, name, building_type, floors, ST_AsGeoJSON(geom, 6) AS geojson\nFROM geoflow.buildings\nORDER BY id"
+        },
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "geoflow-postgis"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "refId": "B",
+          "rawSql": "SELECT id, name, placement, fiber_count, ST_AsGeoJSON(geom, 6) AS geojson\nFROM geoflow.fiber_cables\nORDER BY id"
+        },
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "geoflow-postgis"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "refId": "C",
+          "rawSql": "SELECT id, name, utilization_pct, ST_AsGeoJSON(geom, 6) AS geojson\nFROM geoflow.patch_panels\nORDER BY id"
+        }
+      ],
+      "options": {
+        "basemap": {
+          "type": "osm-standard",
+          "config": {}
+        },
+        "view": {
+          "id": "coords",
+          "lat": 35.7868,
+          "lon": -78.7823,
+          "zoom": 14.2
+        },
+        "controls": {
+          "mouseWheelZoom": true,
+          "showAttribution": true,
+          "showLayercontrol": true,
+          "showZoom": true
+        },
+        "layers": [
+          {
+            "type": "markers",
+            "name": "Buildings",
+            "query": "A",
+            "location": {
+              "mode": "geojson",
+              "geojson": "geojson"
+            },
+            "displayProperties": [],
+            "titleField": "name",
+            "config": {
+              "cluster": false,
+              "clusterDistance": 20,
+              "clusterMinDistance": 0,
+              "clusterValue": "size",
+              "color": {
+                "fixed": "#8f8f8f"
+              },
+              "enableGradient": false,
+              "enableShadow": false,
+              "fillOpacity": 0.4,
+              "geoJsonStrokeSize": {
+                "fixed": 3,
+                "max": 10,
+                "min": 1
+              },
+              "iconSize": 9,
+              "pinShape": "marker",
+              "shape": "circle",
+              "showLegend": true,
+              "showPin": false,
+              "size": {
+                "fixed": 6,
+                "max": 15,
+                "min": 2
+              }
+            }
+          },
+          {
+            "type": "markers",
+            "name": "Cables",
+            "query": "B",
+            "location": {
+              "mode": "geojson",
+              "geojson": "geojson"
+            },
+            "displayProperties": [],
+            "titleField": "name",
+            "config": {
+              "cluster": false,
+              "clusterDistance": 20,
+              "clusterMinDistance": 0,
+              "clusterValue": "size",
+              "color": {
+                "field": "placement",
+                "fixed": "blue"
+              },
+              "enableGradient": false,
+              "enableShadow": false,
+              "fillOpacity": 0.4,
+              "geoJsonStrokeSize": {
+                "fixed": 3,
+                "max": 10,
+                "min": 1
+              },
+              "iconSize": 9,
+              "pinShape": "marker",
+              "shape": "circle",
+              "showLegend": true,
+              "showPin": false,
+              "size": {
+                "fixed": 6,
+                "max": 15,
+                "min": 2
+              }
+            }
+          },
+          {
+            "type": "markers",
+            "name": "Patch panels",
+            "query": "C",
+            "location": {
+              "mode": "geojson",
+              "geojson": "geojson"
+            },
+            "displayProperties": [],
+            "titleField": "name",
+            "config": {
+              "cluster": false,
+              "clusterDistance": 20,
+              "clusterMinDistance": 0,
+              "clusterValue": "size",
+              "color": {
+                "field": "utilization_pct",
+                "fixed": "dark-green"
+              },
+              "enableGradient": false,
+              "enableShadow": false,
+              "fillOpacity": 0.4,
+              "geoJsonStrokeSize": {
+                "fixed": 3,
+                "max": 10,
+                "min": 1
+              },
+              "iconSize": 9,
+              "pinShape": "marker",
+              "shape": "circle",
+              "showLegend": true,
+              "showPin": false,
+              "size": {
+                "fixed": 6,
+                "max": 15,
+                "min": 2
+              }
+            }
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "placement"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "underground": {
+                        "color": "blue",
+                        "index": 0,
+                        "text": "Underground"
+                      },
+                      "aerial": {
+                        "color": "yellow",
+                        "index": 1,
+                        "text": "Aerial"
+                      },
+                      "mixed": {
+                        "color": "purple",
+                        "index": 2,
+                        "text": "Mixed"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "utilization_pct"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 60
+                    },
+                    {
+                      "color": "red",
+                      "value": 80
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "geoflow-postgis"
+      },
+      "type": "felixrelleum-geomapwms-panel",
+      "title": "Geomap WMS 2.0.3",
+      "description": "Fork of Orchestra Cities Map with WMS basemaps and a spatial filter; same GeoJSON location mode.",
+      "gridPos": {
+        "h": 12,
+        "w": 8,
+        "x": 0,
+        "y": 13
+      },
+      "id": 5,
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "geoflow-postgis"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "refId": "A",
+          "rawSql": "SELECT id, name, building_type, floors, ST_AsGeoJSON(geom, 6) AS geojson\nFROM geoflow.buildings\nORDER BY id"
+        },
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "geoflow-postgis"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "refId": "B",
+          "rawSql": "SELECT id, name, placement, fiber_count, ST_AsGeoJSON(geom, 6) AS geojson\nFROM geoflow.fiber_cables\nORDER BY id"
+        },
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "geoflow-postgis"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "refId": "C",
+          "rawSql": "SELECT id, name, utilization_pct, ST_AsGeoJSON(geom, 6) AS geojson\nFROM geoflow.patch_panels\nORDER BY id"
+        }
+      ],
+      "options": {
+        "basemap": {
+          "type": "osm-standard",
+          "config": {}
+        },
+        "view": {
+          "id": "coords",
+          "lat": 35.7868,
+          "lon": -78.7823,
+          "zoom": 14.2
+        },
+        "controls": {
+          "mouseWheelZoom": true,
+          "showAttribution": true,
+          "showLayercontrol": true,
+          "showZoom": true,
+          "showDataExtentZoom": true,
+          "showSpatialFilter": false,
+          "overviewMap": {
+            "enabled": false
+          }
+        },
+        "layers": [
+          {
+            "type": "markers",
+            "name": "Buildings",
+            "query": {
+              "id": "byRefId",
+              "options": "A"
+            },
+            "location": {
+              "mode": "geojson",
+              "geojson": "geojson"
+            },
+            "displayProperties": [],
+            "titleField": "name",
+            "config": {
+              "cluster": false,
+              "clusterDistance": 20,
+              "clusterMinDistance": 0,
+              "clusterValue": "size",
+              "color": {
+                "fixed": "#8f8f8f"
+              },
+              "enableGradient": false,
+              "enableShadow": false,
+              "fillOpacity": 0.4,
+              "geoJsonStrokeSize": {
+                "fixed": 3,
+                "max": 10,
+                "min": 1
+              },
+              "iconSize": 9,
+              "pinShape": "marker",
+              "shape": "circle",
+              "showLegend": true,
+              "showPin": false,
+              "size": {
+                "fixed": 6,
+                "max": 15,
+                "min": 2
+              }
+            }
+          },
+          {
+            "type": "markers",
+            "name": "Cables",
+            "query": {
+              "id": "byRefId",
+              "options": "B"
+            },
+            "location": {
+              "mode": "geojson",
+              "geojson": "geojson"
+            },
+            "displayProperties": [],
+            "titleField": "name",
+            "config": {
+              "cluster": false,
+              "clusterDistance": 20,
+              "clusterMinDistance": 0,
+              "clusterValue": "size",
+              "color": {
+                "field": "placement",
+                "fixed": "blue"
+              },
+              "enableGradient": false,
+              "enableShadow": false,
+              "fillOpacity": 0.4,
+              "geoJsonStrokeSize": {
+                "fixed": 3,
+                "max": 10,
+                "min": 1
+              },
+              "iconSize": 9,
+              "pinShape": "marker",
+              "shape": "circle",
+              "showLegend": true,
+              "showPin": false,
+              "size": {
+                "fixed": 6,
+                "max": 15,
+                "min": 2
+              }
+            }
+          },
+          {
+            "type": "markers",
+            "name": "Patch panels",
+            "query": {
+              "id": "byRefId",
+              "options": "C"
+            },
+            "location": {
+              "mode": "geojson",
+              "geojson": "geojson"
+            },
+            "displayProperties": [],
+            "titleField": "name",
+            "config": {
+              "cluster": false,
+              "clusterDistance": 20,
+              "clusterMinDistance": 0,
+              "clusterValue": "size",
+              "color": {
+                "field": "utilization_pct",
+                "fixed": "dark-green"
+              },
+              "enableGradient": false,
+              "enableShadow": false,
+              "fillOpacity": 0.4,
+              "geoJsonStrokeSize": {
+                "fixed": 3,
+                "max": 10,
+                "min": 1
+              },
+              "iconSize": 9,
+              "pinShape": "marker",
+              "shape": "circle",
+              "showLegend": true,
+              "showPin": false,
+              "size": {
+                "fixed": 6,
+                "max": 15,
+                "min": 2
+              }
+            }
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "placement"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "underground": {
+                        "color": "blue",
+                        "index": 0,
+                        "text": "Underground"
+                      },
+                      "aerial": {
+                        "color": "yellow",
+                        "index": 1,
+                        "text": "Aerial"
+                      },
+                      "mixed": {
+                        "color": "purple",
+                        "index": 2,
+                        "text": "Mixed"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "utilization_pct"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 60
+                    },
+                    {
+                      "color": "red",
+                      "value": 80
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "geoflow-postgis"
+      },
+      "type": "vaduga-mapgl-panel",
+      "title": "Mapgl 2.13.1",
+      "description": "Same queries as the others. Polygons layer and Path layer read GeoJSON from a query; patch panels as nodes in a Markers and links layer.",
+      "gridPos": {
+        "h": 12,
+        "w": 8,
+        "x": 8,
+        "y": 13
+      },
+      "id": 6,
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "geoflow-postgis"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "refId": "A",
+          "rawSql": "SELECT id, name, building_type, floors, ST_AsGeoJSON(geom, 6) AS geojson\nFROM geoflow.buildings\nORDER BY id"
+        },
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "geoflow-postgis"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "refId": "B",
+          "rawSql": "SELECT id, name, placement, fiber_count, ST_AsGeoJSON(geom, 6) AS geojson\nFROM geoflow.fiber_cables\nORDER BY id"
+        },
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "geoflow-postgis"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "refId": "C",
+          "rawSql": "SELECT id, name, utilization_pct, ST_AsGeoJSON(geom, 6) AS geojson\nFROM geoflow.patch_panels\nORDER BY id"
+        }
+      ],
+      "options": {
+        "basemap": {
+          "type": "osm-standard",
+          "name": "Layer 0",
+          "config": {}
+        },
+        "view": {
+          "id": "coords",
+          "lat": 35.7868,
+          "lon": -78.7823,
+          "zoom": 13.2
+        },
+        "controls": {},
+        "common": {
+          "isShowLegend": true,
+          "isShowSwitcher": true,
+          "hideDiagnostics": false
+        },
+        "dataLayers": [
+          {
+            "type": "polygons",
+            "name": "Buildings",
+            "query": {
+              "id": "byRefId",
+              "options": "A"
+            },
+            "location": {
+              "mode": "auto"
+            },
+            "locField": "name",
+            "isShowTooltip": true,
+            "config": {
+              "style": {
+                "color": {
+                  "fixed": "#8f8f8f"
+                },
+                "opacity": 0.5,
+                "size": {
+                  "fixed": 1,
+                  "max": 20,
+                  "min": 5
+                },
+                "textConfig": {
+                  "fontSize": 12
+                }
+              }
+            }
+          },
+          {
+            "type": "path",
+            "name": "Cables",
+            "query": {
+              "id": "byRefId",
+              "options": "B"
+            },
+            "location": {
+              "mode": "auto"
+            },
+            "locField": "name",
+            "isShowTooltip": true,
+            "config": {
+              "style": {
+                "color": {
+                  "field": "placement",
+                  "fixed": "blue"
+                },
+                "opacity": 1,
+                "size": {
+                  "fixed": 3,
+                  "max": 20,
+                  "min": 5
+                },
+                "textConfig": {
+                  "fontSize": 12
+                }
+              }
+            }
+          },
+          {
+            "type": "markers",
+            "name": "Patch panels",
+            "query": {
+              "id": "byRefId",
+              "options": "C"
+            },
+            "location": {
+              "mode": "auto"
+            },
+            "locField": "name",
+            "isShowTooltip": true,
+            "config": {
+              "style": {
+                "color": {
+                  "field": "utilization_pct",
+                  "fixed": "dark-green"
+                },
+                "opacity": 0.9,
+                "size": {
+                  "fixed": 6,
+                  "max": 20,
+                  "min": 5
+                },
+                "textConfig": {
+                  "fontSize": 12
+                }
+              }
+            }
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "placement"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "underground": {
+                        "color": "blue",
+                        "index": 0,
+                        "text": "Underground"
+                      },
+                      "aerial": {
+                        "color": "yellow",
+                        "index": 1,
+                        "text": "Aerial"
+                      },
+                      "mixed": {
+                        "color": "purple",
+                        "index": 2,
+                        "text": "Mixed"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "utilization_pct"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 60
+                    },
+                    {
+                      "color": "red",
+                      "value": 80
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "geoflow-postgis"
+      },
+      "type": "vaduga-mapgl-panel",
+      "title": "Mapgl 2.13.1 (Multi* split with ST_Dump)",
+      "description": "The same, with MultiPolygon, MultiLineString and MultiPoint rows split into single parts in SQL, which the Polygons and Path layers may need.",
+      "gridPos": {
+        "h": 12,
+        "w": 8,
+        "x": 16,
+        "y": 13
+      },
+      "id": 7,
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "geoflow-postgis"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "refId": "A",
+          "rawSql": "SELECT id, name, building_type, floors, ST_AsGeoJSON((ST_Dump(geom)).geom, 6) AS geojson\nFROM geoflow.buildings\nORDER BY id"
+        },
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "geoflow-postgis"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "refId": "B",
+          "rawSql": "SELECT id, name, placement, fiber_count, ST_AsGeoJSON((ST_Dump(geom)).geom, 6) AS geojson\nFROM geoflow.fiber_cables\nORDER BY id"
+        },
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "geoflow-postgis"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "refId": "C",
+          "rawSql": "SELECT id, name, utilization_pct, ST_AsGeoJSON((ST_Dump(geom)).geom, 6) AS geojson\nFROM geoflow.patch_panels\nORDER BY id"
+        }
+      ],
+      "options": {
+        "basemap": {
+          "type": "osm-standard",
+          "name": "Layer 0",
+          "config": {}
+        },
+        "view": {
+          "id": "coords",
+          "lat": 35.7868,
+          "lon": -78.7823,
+          "zoom": 13.2
+        },
+        "controls": {},
+        "common": {
+          "isShowLegend": true,
+          "isShowSwitcher": true,
+          "hideDiagnostics": false
+        },
+        "dataLayers": [
+          {
+            "type": "polygons",
+            "name": "Buildings",
+            "query": {
+              "id": "byRefId",
+              "options": "A"
+            },
+            "location": {
+              "mode": "auto"
+            },
+            "locField": "name",
+            "isShowTooltip": true,
+            "config": {
+              "style": {
+                "color": {
+                  "fixed": "#8f8f8f"
+                },
+                "opacity": 0.5,
+                "size": {
+                  "fixed": 1,
+                  "max": 20,
+                  "min": 5
+                },
+                "textConfig": {
+                  "fontSize": 12
+                }
+              }
+            }
+          },
+          {
+            "type": "path",
+            "name": "Cables",
+            "query": {
+              "id": "byRefId",
+              "options": "B"
+            },
+            "location": {
+              "mode": "auto"
+            },
+            "locField": "name",
+            "isShowTooltip": true,
+            "config": {
+              "style": {
+                "color": {
+                  "field": "placement",
+                  "fixed": "blue"
+                },
+                "opacity": 1,
+                "size": {
+                  "fixed": 3,
+                  "max": 20,
+                  "min": 5
+                },
+                "textConfig": {
+                  "fontSize": 12
+                }
+              }
+            }
+          },
+          {
+            "type": "markers",
+            "name": "Patch panels",
+            "query": {
+              "id": "byRefId",
+              "options": "C"
+            },
+            "location": {
+              "mode": "auto"
+            },
+            "locField": "name",
+            "isShowTooltip": true,
+            "config": {
+              "style": {
+                "color": {
+                  "field": "utilization_pct",
+                  "fixed": "dark-green"
+                },
+                "opacity": 0.9,
+                "size": {
+                  "fixed": 6,
+                  "max": 20,
+                  "min": 5
+                },
+                "textConfig": {
+                  "fontSize": 12
+                }
+              }
+            }
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "placement"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "underground": {
+                        "color": "blue",
+                        "index": 0,
+                        "text": "Underground"
+                      },
+                      "aerial": {
+                        "color": "yellow",
+                        "index": 1,
+                        "text": "Aerial"
+                      },
+                      "mixed": {
+                        "color": "purple",
+                        "index": 2,
+                        "text": "Mixed"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "utilization_pct"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 60
+                    },
+                    {
+                      "color": "red",
+                      "value": 80
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "row",
+      "title": "2. Network: 8 sites, 14 trunks over 6 pairs. Color = utilization, width = capacity",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 25
+      },
+      "id": 8,
+      "panels": []
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "geoflow-postgis"
+      },
+      "type": "jdejesusio-geoflow-panel",
+      "title": "GeoFlow",
+      "description": "Nodes and edges as two queries. One line per site pair: colored by sum(utilization_gbps)/sum(capacity_gbps), as wide as the total capacity. Click a line for its trunks and totals.",
+      "gridPos": {
+        "h": 12,
+        "w": 8,
+        "x": 0,
+        "y": 26
+      },
+      "id": 9,
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "geoflow-postgis"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "refId": "A",
+          "rawSql": "SELECT site_id AS id, name, kind, ST_AsGeoJSON(geom, 6) AS geometry\nFROM geoflow.sites\nORDER BY site_id"
+        },
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "geoflow-postgis"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "refId": "B",
+          "rawSql": "SELECT trunk_id, a_site, z_site, medium, capacity_gbps, utilization_gbps,\n  utilization_gbps / capacity_gbps AS utilization\nFROM geoflow.trunks\nORDER BY trunk_id"
+        }
+      ],
+      "options": {
+        "basemap": {
+          "kind": "osm"
+        },
+        "view": {
+          "mode": "fixed",
+          "lat": 35.745,
+          "lon": -78.735,
+          "zoom": 10.4
+        },
+        "tooltip": "hover",
+        "legend": {
+          "show": true
+        },
+        "layerBinding": {
+          "mode": "perFrame"
+        },
+        "layers": [
+          {
+            "id": "A",
+            "name": "Sites",
+            "role": "nodes"
+          },
+          {
+            "id": "B",
+            "name": "Trunks",
+            "role": "edges"
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "pointSize": 10,
+            "lineWidth": 3
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "custom.colorBy",
+                "value": "utilization"
+              },
+              {
+                "id": "custom.sizeBy",
+                "value": "capacity_gbps"
+              },
+              {
+                "id": "custom.sizeMin",
+                "value": 2
+              },
+              {
+                "id": "custom.sizeMax",
+                "value": 10
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "capacity_gbps"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "Gbits"
+              },
+              {
+                "id": "custom.edgeAggregates",
+                "value": [
+                  "sum",
+                  "max"
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "utilization_gbps"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "Gbits"
+              },
+              {
+                "id": "custom.edgeAggregates",
+                "value": [
+                  "sum"
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "utilization"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.ratioNumerator",
+                "value": "utilization_gbps"
+              },
+              {
+                "id": "custom.ratioDenominator",
+                "value": "capacity_gbps"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 0.5
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.65
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "geoflow-postgis"
+      },
+      "type": "geomap",
+      "title": "Geomap (built in): Network layer",
+      "description": "Nodes need lat/lon; edges need columns named exactly id/source/target (ids compared strictly, so cast to text). One line per edge row: the 4 CARY-CORE/RALEIGH-CORE trunks are drawn on top of each other, the last one visible.",
+      "gridPos": {
+        "h": 12,
+        "w": 8,
+        "x": 8,
+        "y": 26
+      },
+      "id": 10,
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "geoflow-postgis"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "refId": "A",
+          "rawSql": "SELECT site_id::text AS id, name, kind, ST_Y(geom) AS latitude, ST_X(geom) AS longitude\nFROM geoflow.sites\nORDER BY site_id"
+        },
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "geoflow-postgis"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "refId": "B",
+          "rawSql": "SELECT trunk_id AS id, a_site AS source, z_site AS target, medium, capacity_gbps, utilization_gbps,\n  utilization_gbps / capacity_gbps AS utilization\nFROM geoflow.trunks\nORDER BY trunk_id"
+        }
+      ],
+      "options": {
+        "basemap": {
+          "type": "osm-standard",
+          "name": "Basemap",
+          "config": {}
+        },
+        "view": {
+          "id": "coords",
+          "lat": 35.745,
+          "lon": -78.735,
+          "zoom": 11.4
+        },
+        "controls": {
+          "showZoom": true,
+          "mouseWheelZoom": true,
+          "showAttribution": true
+        },
+        "tooltip": {
+          "mode": "details"
+        },
+        "layers": [
+          {
+            "type": "network",
+            "name": "Trunks",
+            "location": {
+              "mode": "coords",
+              "latitude": "latitude",
+              "longitude": "longitude"
+            },
+            "config": {
+              "arrow": 0,
+              "style": {
+                "color": {
+                  "fixed": "dark-blue"
+                },
+                "size": {
+                  "fixed": 6
+                },
+                "opacity": 1
+              },
+              "edgeStyle": {
+                "color": {
+                  "field": "utilization",
+                  "fixed": "dark-green"
+                },
+                "size": {
+                  "field": "capacity_gbps",
+                  "fixed": 3,
+                  "min": 2,
+                  "max": 10
+                },
+                "opacity": 1
+              },
+              "showLegend": true
+            },
+            "tooltip": true
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "capacity_gbps"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "Gbits"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "utilization_gbps"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "Gbits"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "utilization"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 0.5
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.65
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "geoflow-postgis"
+      },
+      "type": "vaduga-mapgl-panel",
+      "title": "Mapgl 2.13.1",
+      "description": "One frame of node rows and link rows. Edge ID keeps the 4 CARY-CORE/RALEIGH-CORE trunks as separate links; on a map the open-source panel doesn't offset them, and each link's values come from its own row (no totals across a pair).",
+      "gridPos": {
+        "h": 12,
+        "w": 8,
+        "x": 16,
+        "y": 26
+      },
+      "id": 11,
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "geoflow-postgis"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "refId": "A",
+          "rawSql": "SELECT * FROM (\n  SELECT site_id::text AS vertex_a, NULL::text AS vertex_b, NULL::text AS edge_id, name, kind,\n    ST_Y(geom) AS latitude, ST_X(geom) AS longitude,\n    NULL::numeric AS capacity_gbps, NULL::numeric AS utilization_gbps, NULL::numeric AS utilization, 0 AS ord\n  FROM geoflow.sites\n  UNION ALL\n  SELECT t.a_site, t.z_site, t.trunk_id, s.name, s.kind, ST_Y(s.geom), ST_X(s.geom),\n    t.capacity_gbps, t.utilization_gbps, t.utilization_gbps / t.capacity_gbps, 1\n  FROM geoflow.trunks t JOIN geoflow.sites s ON s.site_id::text = t.a_site\n) rows\nORDER BY ord, vertex_a, edge_id"
+        }
+      ],
+      "options": {
+        "basemap": {
+          "type": "osm-standard",
+          "name": "Layer 0",
+          "config": {}
+        },
+        "view": {
+          "id": "coords",
+          "lat": 35.745,
+          "lon": -78.735,
+          "zoom": 10.4
+        },
+        "controls": {},
+        "common": {
+          "isShowLegend": true,
+          "isShowEdgeLegend": true,
+          "isShowSwitcher": true,
+          "hideDiagnostics": false
+        },
+        "dataLayers": [
+          {
+            "type": "markers",
+            "name": "Sites and trunks",
+            "query": {
+              "id": "byRefId",
+              "options": "A"
+            },
+            "location": {
+              "mode": "coords",
+              "latitude": "latitude",
+              "longitude": "longitude"
+            },
+            "locField": "vertex_a",
+            "parField": "vertex_b",
+            "edgeIdField": "edge_id",
+            "isShowTooltip": true,
+            "config": {
+              "style": {
+                "color": {
+                  "fixed": "dark-blue"
+                },
+                "opacity": 0.9,
+                "size": {
+                  "fixed": 6,
+                  "max": 20,
+                  "min": 5
+                },
+                "text": {
+                  "field": "name",
+                  "fixed": "",
+                  "mode": "field"
+                },
+                "textConfig": {
+                  "fontSize": 11
+                }
+              },
+              "edgeStyle": {
+                "arrow": 0,
+                "color": {
+                  "field": "utilization",
+                  "fixed": "dark-green"
+                },
+                "opacity": 1,
+                "size": {
+                  "field": "capacity_gbps",
+                  "fixed": 3,
+                  "min": 2,
+                  "max": 10
+                },
+                "textConfig": {
+                  "fontSize": 11
+                }
+              }
+            }
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "capacity_gbps"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "Gbits"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "utilization_gbps"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "Gbits"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "utilization"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 0.5
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.65
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "geoflow-postgis"
+      },
+      "type": "esnet-networkmap-panel",
+      "title": "ESnet Network Map Panel 3.1.0",
+      "description": "Topology autodetected from rows naming both ends with coordinates (its usual mode is topology JSON pasted into the options). Colors by a value per direction; one curve per row, so parallel trunks overlap.",
+      "gridPos": {
+        "h": 12,
+        "w": 8,
+        "x": 0,
+        "y": 38
+      },
+      "id": 12,
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "geoflow-postgis"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "refId": "A",
+          "rawSql": "SELECT t.trunk_id, a.name AS a_name, ST_Y(a.geom) AS a_lat, ST_X(a.geom) AS a_lon,\n  z.name AS z_name, ST_Y(z.geom) AS z_lat, ST_X(z.geom) AS z_lon,\n  t.capacity_gbps, t.utilization_gbps, t.utilization_gbps / t.capacity_gbps AS utilization\nFROM geoflow.trunks t\nJOIN geoflow.sites a ON a.site_id::text = t.a_site\nJOIN geoflow.sites z ON z.site_id::text = t.z_site\nORDER BY t.trunk_id"
+        }
+      ],
+      "options": {
+        "topologySource": "autodetect",
+        "layerLimit": 1,
+        "layers": [
+          {
+            "visible": true,
+            "name": "Trunks",
+            "color": "grey",
+            "edgeWidth": 3,
+            "nodeWidth": 5,
+            "pathOffset": 1.5,
+            "endpointId": "names",
+            "legend": true,
+            "nodeHighlight": "dark-blue",
+            "srcField": "a_name",
+            "dstField": "z_name",
+            "inboundValueField": "utilization",
+            "outboundValueField": "utilization",
+            "srcFieldLabel": "From:",
+            "dstFieldLabel": "To:",
+            "dataFieldLabel": "Utilization:",
+            "autodetect": {
+              "srcNameColumn": "a_name",
+              "srcLatitudeColumn": "a_lat",
+              "srcLongitudeColumn": "a_lon",
+              "dstNameColumn": "z_name",
+              "dstLatitudeColumn": "z_lat",
+              "dstLongitudeColumn": "z_lon"
+            }
+          },
+          {
+            "visible": false,
+            "name": "Layer 2",
+            "color": "grey",
+            "edgeWidth": 3,
+            "nodeWidth": 5,
+            "pathOffset": 1.5,
+            "endpointId": "names",
+            "legend": true,
+            "nodeHighlight": "dark-blue",
+            "srcField": "a_name",
+            "dstField": "z_name",
+            "inboundValueField": "utilization",
+            "outboundValueField": "utilization",
+            "srcFieldLabel": "From:",
+            "dstFieldLabel": "To:",
+            "dataFieldLabel": "Utilization:",
+            "autodetect": {}
+          },
+          {
+            "visible": false,
+            "name": "Layer 3",
+            "color": "grey",
+            "edgeWidth": 3,
+            "nodeWidth": 5,
+            "pathOffset": 1.5,
+            "endpointId": "names",
+            "legend": true,
+            "nodeHighlight": "dark-blue",
+            "srcField": "a_name",
+            "dstField": "z_name",
+            "inboundValueField": "utilization",
+            "outboundValueField": "utilization",
+            "srcFieldLabel": "From:",
+            "dstFieldLabel": "To:",
+            "dataFieldLabel": "Utilization:",
+            "autodetect": {}
+          }
+        ],
+        "background": "#EDEDED",
+        "tileset": {
+          "geographic": "arcgis"
+        },
+        "initialViewStrategy": "static",
+        "viewport": {
+          "center": {
+            "lat": 35.745,
+            "lng": -78.735
+          },
+          "zoom": 10.4
+        },
+        "showViewControls": true,
+        "enableScrolling": true,
+        "enableEditing": false,
+        "enableNodeAnimation": false,
+        "enableEdgeAnimation": false,
+        "showLegend": true,
+        "legendPosition": "bottomleft",
+        "legendColumnLength": 3,
+        "legendDefaultBehavior": "visible",
+        "showSidebar": false,
+        "zIndexBase": 200,
+        "thresholds": [
+          {
+            "color": "green",
+            "value": null
+          },
+          {
+            "color": "yellow",
+            "value": 0.5
+          },
+          {
+            "color": "red",
+            "value": 0.65
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.5
+              },
+              {
+                "color": "red",
+                "value": 0.65
+              }
+            ]
+          },
+          "unit": "percentunit"
+        },
+        "overrides": []
+      }
+    }
+  ]
+}
