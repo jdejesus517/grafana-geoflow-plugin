@@ -1,4 +1,4 @@
-import { DRAWN, editedPanel, expect, renderedFeatures, test } from './fixtures';
+import { DRAWN, EDITOR_VIEWPORT, editedPanel, expect, renderedFeatures, test } from './fixtures';
 
 // Row counts from docker/postgres/init/03_seed_fixtures.sql.
 const BUILDING_COUNT = 9;
@@ -51,7 +51,8 @@ test('two queries draw as two layers', async ({ readProvisionedDashboard, gotoDa
   await expect.poll(() => renderedFeatures(panel), DRAWN).toEqual({ A: BUILDING_COUNT, B: FIBER_CABLE_COUNT });
 });
 
-test('switching the basemap keeps the features', async ({ readProvisionedDashboard, gotoPanelEditPage }) => {
+test('switching the basemap keeps the features', async ({ readProvisionedDashboard, gotoPanelEditPage, page }) => {
+  await page.setViewportSize(EDITOR_VIEWPORT);
   const dashboard = await readProvisionedDashboard({ fileName: '04-geometry.json' });
   const panelEditPage = await gotoPanelEditPage({ dashboard, id: '8' });
   const panel = await editedPanel(panelEditPage);
