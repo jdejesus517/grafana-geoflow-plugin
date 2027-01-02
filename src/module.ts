@@ -53,7 +53,7 @@ function apiKeyOption(provider: ProviderId) {
   return {
     id: `basemap.${apiKeyPath(provider)}`,
     path: `basemap.${apiKeyPath(provider)}`,
-    name: key === 'optional' ? 'API key (optional)' : 'API key',
+    name: key === 'optional' ? 'Public API key (optional)' : 'Public API key',
     description:
       `From your ${label} account (${site}). It's saved in the dashboard and sent to every viewer's browser: ` +
       `restrict it to this Grafana's domain in your account.` +
