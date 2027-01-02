@@ -129,6 +129,21 @@ export async function renderedFeatures(panel: Locator): Promise<Record<string, n
   return JSON.parse((await map.getAttribute(RENDERED_FEATURES_ATTRIBUTE))!);
 }
 
+/**
+ * The page area to compare in a screenshot of a panel's map: a fixed size around the map's center.
+ * The map is anchored at its center, so the area doesn't change when a Grafana version sizes the
+ * panel a few pixels differently. The default size also leaves out the map's controls.
+ */
+export async function mapClip(panel: Locator, { width, height } = { width: 320, height: 300 }) {
+  const box = (await panel.locator('canvas.maplibregl-canvas').boundingBox())!;
+  return {
+    x: Math.round(box.x + box.width / 2 - width / 2),
+    y: Math.round(box.y + box.height / 2 - height / 2),
+    width,
+    height,
+  };
+}
+
 export { expect };
 
 /** The center and zoom a panel's map opens at, as in the dashboard JSON (`options.view`). */

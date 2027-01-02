@@ -1,6 +1,6 @@
 import path from 'node:path';
 import type { Locator, Page } from '@playwright/test';
-import { DRAWN, PanelView, editedPanel, expect, mapPoint, renderedFeatures, test } from './fixtures';
+import { DRAWN, PanelView, editedPanel, expect, mapClip, mapPoint, renderedFeatures, test } from './fixtures';
 
 // Panels of docker/grafana/provisioning/dashboards/14-node-edge.json (docs/node-edge/phase_1.md).
 // Sites and trunks come from docker/postgres/init/06_seed_network.sql: 8 sites, and 14 trunks
@@ -18,7 +18,8 @@ test('draws one line per pair of sites, below the sites', async ({
   await expect.poll(() => renderedFeatures(panel), DRAWN).toEqual({ A: 8, B: 6 });
   await expect(panel.getByTestId('geoflow-warnings')).toHaveCount(0);
   await page.mouse.move(0, 0);
-  await expect(panel.locator('canvas.maplibregl-canvas')).toHaveScreenshot('network.png', {
+  await expect(page).toHaveScreenshot('network.png', {
+    clip: await mapClip(panel),
     stylePath: path.join(__dirname, 'fixtures', 'hide-legend.css'),
     maxDiffPixelRatio: 0.01,
   });
@@ -301,8 +302,10 @@ type Fixtures = Parameters<Parameters<typeof test>[2]>[0];
 
 async function expectEdgeMap(page: Page, panel: Locator, name: string) {
   await page.mouse.move(0, 0);
-  await expect(panel.locator('canvas.maplibregl-canvas')).toHaveScreenshot(name, {
-    stylePath: path.join(__dirname, 'fixtures', 'hide-legend.css'),
+  await expect(page).toHaveScreenshot(name, {
+    // Nearly the whole map: lines of other colors end near its left edge.
+    clip: await mapClip(panel, { width: 396, height: 300 }),
+    stylePath: ['hide-legend.css', 'hide-controls.css'].map((file) => path.join(__dirname, 'fixtures', file)),
     maxDiffPixelRatio: 0.01,
   });
 }

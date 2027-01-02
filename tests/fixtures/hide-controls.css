@@ -1,0 +1,4 @@
+/* For screenshots wide enough to include the map's controls, which move with the panel's width. */
+.maplibregl-control-container {
+  visibility: hidden;
+}
