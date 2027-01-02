@@ -19,6 +19,11 @@ async function clickEmptyMap(page: Page, panel: Locator) {
   await page.mouse.click(box.x + 12, box.y + box.height / 2);
 }
 
+/** Data links in a tooltip. Grafana draws them as links up to 13.3, and as menu items from 13.4. */
+function dataLinks(tooltip: Locator, name?: RegExp) {
+  return tooltip.getByRole('link', { name }).or(tooltip.getByRole('menuitem', { name }));
+}
+
 async function openPanel(
   { readProvisionedDashboard, gotoDashboardPage }: Pick<Fixtures, 'readProvisionedDashboard' | 'gotoDashboardPage'>,
   title: string
@@ -61,7 +66,7 @@ test.describe('hover', () => {
     await expect(tooltip).not.toContainText('address');
     await expect(tooltip).not.toContainText('210 Academy Sq');
     // Links are only in the pinned tooltip.
-    await expect(tooltip.getByRole('link')).toHaveCount(0);
+    await expect(dataLinks(tooltip)).toHaveCount(0);
   });
 
   test('hides the tooltip over empty map', async ({ page, readProvisionedDashboard, gotoDashboardPage }) => {
@@ -114,7 +119,7 @@ test.describe('click', () => {
   }) => {
     const { panel } = await openPanel({ readProvisionedDashboard, gotoDashboardPage }, 'Buildings');
     await pointAt(page, panel, BUILDING, 'click');
-    const link = panel.getByTestId('geoflow-tooltip').getByRole('link', { name: /Show Academy Square Offices/ });
+    const link = dataLinks(panel.getByTestId('geoflow-tooltip'), /Show Academy Square Offices/);
 
     await expect(link).toHaveAttribute('href', /\/d\/geoflow-04-geometry\?var-building=2$/);
   });
@@ -127,7 +132,7 @@ test.describe('click', () => {
     const { panel } = await openPanel({ readProvisionedDashboard, gotoDashboardPage }, 'Buildings');
     await pointAt(page, panel, BUILDING, 'click');
     const tooltip = panel.getByTestId('geoflow-tooltip');
-    const link = tooltip.getByRole('link', { name: /Show Academy Square Offices/ });
+    const link = dataLinks(tooltip, /Show Academy Square Offices/);
     await expect(link).toBeVisible();
 
     // The panel is too short for every field above or below the building, which is at its center.
