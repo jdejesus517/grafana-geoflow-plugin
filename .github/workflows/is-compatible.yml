@@ -32,7 +32,7 @@ jobs:
           echo "modulets=${MODULETS}" >> $GITHUB_OUTPUT
 
       - name: Compatibility check
-        uses: grafana/plugin-actions/is-compatible@is-compatible/v1.1.0
+        uses: grafana/plugin-actions/is-compatible@is-compatible/v1.1.1
         with:
           module: ${{ steps.find-module-ts.outputs.modulets }}
           # Report, don't block, as in Grafana's own examples and the action's defaults: the check
