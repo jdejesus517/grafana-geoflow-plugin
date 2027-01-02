@@ -1,7 +1,7 @@
 import path from 'node:path';
 import type { DashboardPage } from '@grafana/plugin-e2e';
 import type { Locator, Page } from '@playwright/test';
-import { DRAWN, PanelView, editedPanel, expect, mapPoint, renderedFeatures, test } from './fixtures';
+import { DRAWN, PanelView, editedPanel, expect, mapClip, mapPoint, renderedFeatures, test } from './fixtures';
 
 // Panels of docker/grafana/provisioning/dashboards/09-refresh.json, by id and title.
 const PANELS = {
@@ -64,9 +64,8 @@ test('Fit to data frames every feature when the panel loads', async ({
   // The panel's fixed view is the whole world, where the network would be a dot.
   await expect.poll(() => renderedFeatures(panel), DRAWN).toEqual(ALL);
   await page.mouse.move(0, 0);
-  const box = (await panel.locator('canvas.maplibregl-canvas').boundingBox())!;
   await expect(page).toHaveScreenshot('fit.png', {
-    clip: { x: Math.round(box.x), y: Math.round(box.y), width: Math.round(box.width), height: Math.round(box.height) },
+    clip: await mapClip(panel),
     stylePath: path.join(__dirname, 'fixtures', 'hide-legend.css'),
     maxDiffPixelRatio: 0.01,
   });
