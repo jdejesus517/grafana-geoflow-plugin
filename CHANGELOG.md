@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.0.1](https://github.com/jdejesus517/grafana-geoflow-plugin/tree/v1.0.1) (2027-01-01)
+
+- The basemap presets' **API key** option is now called **Public API key**, so it's clear that viewers can see it. Saved keys aren't affected [\#67](https://github.com/jdejesus517/grafana-geoflow-plugin/pull/67)
+- The catalog page no longer repeats the installation steps [\#67](https://github.com/jdejesus517/grafana-geoflow-plugin/pull/67)
+
 ## [1.0.0](https://github.com/jdejesus517/grafana-geoflow-plugin/tree/v1.0.0) (2026-11-10)
 
 Initial release. Requires Grafana 13.2 or later, and PostgreSQL with PostGIS through Grafana's PostgreSQL data source.
