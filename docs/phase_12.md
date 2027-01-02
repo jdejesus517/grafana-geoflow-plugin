@@ -106,7 +106,7 @@ A table of providers and styles, the only place their URLs and attributions live
 **Basemap** gains a kind per provider (decision 2). For a provider, three options show:
 - **Style:** a select of its light styles, defaulting to the first.
 - **Dark theme style:** its dark styles, plus **Same as light**; defaults to the style's pair (decision 3). For Thunderforest, **Same as light** dims the tiles, as now.
-- **API key** (MapTiler and Thunderforest required, Stadia Maps optional): a `CheckedTextEditor`, with a description saying the key is visible to dashboard viewers and should be restricted to the Grafana domain (decision 5).
+- **Public API key** (MapTiler and Thunderforest required, Stadia Maps optional): a `CheckedTextEditor`, with a description saying the key is visible to dashboard viewers and should be restricted to the Grafana domain (decision 5).
 
 Saved as `basemap.preset`, `basemap.darkPreset` and `basemap.apiKey`, beside the existing fields. No migration.
 

@@ -99,6 +99,13 @@ export async function editedPanel(panelEditPage: PanelEditPage): Promise<Locator
 }
 
 /**
+ * For tests that count features in the panel editor: room for a map that holds all of them. The
+ * editor shares the window's height between the panel and its queries, and how much the panel
+ * gets differs between Grafana versions (13.4 gives it less than 13.2).
+ */
+export const EDITOR_VIEWPORT = { width: 1280, height: 1000 };
+
+/**
  * For expect.poll around renderedFeatures: the first count waits for the map to be created. Also
  * for anything that waits for query results, the map's canvas or its tiles, which take longer
  * while other tests run.

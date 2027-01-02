@@ -60,7 +60,7 @@ test('restyles the map as options change in the panel editor', async ({
   const dashboard = await readProvisionedDashboard({ fileName: '06-style.json' });
   const panelEditPage = await gotoPanelEditPage({ dashboard, id: STYLE_EDITOR_PANEL });
   const panel = await editedPanel(panelEditPage);
-  const counts = await drawn(panel, 3);
+  await drawn(panel, 3);
   const mapStyle = panelEditPage.getCustomOptions('Map style');
   const setSlider = async (label: string, value: string) => {
     const input = mapStyle.getSliderInput(label);
@@ -86,7 +86,9 @@ test('restyles the map as options change in the panel editor', async ({
   await expect(mapStyle.element.getByText(/Use numbers of 0 or more/)).toBeVisible();
   await expectMap(page, panel, 'editor-solid.png');
 
-  // Fully transparent: the features are still there, but nothing shows.
+  // Fully transparent: the features are still there, but nothing shows. Counted only now: larger
+  // points reach into the view from outside it.
+  const counts = await drawn(panel, 3);
   await setSlider('Opacity', '0');
   await expect.poll(() => renderedFeatures(panel), DRAWN).toEqual(counts);
   await expectMap(page, panel, 'editor-transparent.png');
