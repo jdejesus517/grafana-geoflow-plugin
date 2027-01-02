@@ -116,7 +116,7 @@ test('asks for a required key in the editor, then picks a style on the same map'
   await expect(basemap.element.getByText('Enter your MapTiler API key')).toBeVisible();
   expect(requestsTo(tileRequests, MAPTILER).some((url) => url.pathname.includes('/maps/streets-v4'))).toBe(false);
 
-  const key = basemap.getTextInput('API key');
+  const key = basemap.getTextInput('Public API key');
   await key.fill('maptiler-test-key');
   await key.blur();
   await expect(basemap.element.getByText('Enter your MapTiler API key')).not.toBeVisible();

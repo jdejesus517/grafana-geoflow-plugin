@@ -27,14 +27,8 @@ GeoFlow is a panel plugin for assets that live in PostgreSQL with PostGIS: netwo
 
 ## Getting started
 
-1. Install GeoFlow from **Administration → Plugins and data → Plugins** in Grafana, or with the Grafana CLI:
-
-   ```bash
-   grafana cli plugins install jdejesusio-geoflow-panel
-   ```
-
-2. Add a panel to a dashboard and pick the **GeoFlow** visualization.
-3. Select your PostgreSQL data source, set the query's **Format** to **Table**, and return the geometry as GeoJSON in WGS84:
+1. Add a panel to a dashboard and pick the **GeoFlow** visualization.
+2. Select your PostgreSQL data source, set the query's **Format** to **Table**, and return the geometry as GeoJSON in WGS84:
 
    ```sql
    SELECT
